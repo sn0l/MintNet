@@ -7,20 +7,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
       font-family: 'Inter', sans-serif;
       background: linear-gradient(145deg, #eef5e8 0%, #c8e0b9 100%);
       min-height: 100vh;
       padding: 1rem;
     }
-
-    /* main app container */
     .mint-app {
       max-width: 1000px;
       margin: 0 auto;
@@ -29,10 +22,7 @@
       border-radius: 2rem;
       box-shadow: 0 20px 40px -12px rgba(0, 32, 0, 0.3);
       overflow: hidden;
-      transition: all 0.2s ease;
     }
-
-    /* header */
     .mint-header {
       background: #1f3b2c;
       padding: 1rem 2rem;
@@ -43,13 +33,11 @@
       gap: 1rem;
       border-bottom: 3px solid #b6e2a1;
     }
-
     .logo {
       display: flex;
       align-items: center;
       gap: 12px;
     }
-
     .logo-icon {
       background: #b5e48c;
       width: 44px;
@@ -61,30 +49,14 @@
       font-size: 1.6rem;
       animation: float 3s ease-in-out infinite;
     }
-
     @keyframes float {
       0% { transform: translateY(0px); }
       50% { transform: translateY(-5px); }
       100% { transform: translateY(0px); }
     }
-
-    .logo h1 {
-      color: #f9f7e1;
-      font-size: 1.8rem;
-      letter-spacing: -0.5px;
-    }
-
-    .logo span {
-      font-size: 0.7rem;
-      color: #cbeb9f;
-    }
-
-    .auth-buttons, .user-info {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-    }
-
+    .logo h1 { color: #f9f7e1; font-size: 1.8rem; }
+    .logo span { font-size: 0.7rem; color: #cbeb9f; }
+    .auth-buttons, .user-info { display: flex; gap: 12px; align-items: center; }
     .btn-outline-light, .btn-primary, .btn-secondary {
       border: none;
       padding: 8px 20px;
@@ -121,14 +93,8 @@
       border-radius: 50%;
       object-fit: cover;
       border: 2px solid #b5e48c;
-      transition: transform 0.2s;
       cursor: pointer;
     }
-    .user-pfp-small:hover {
-      transform: scale(1.05);
-    }
-
-    /* modals */
     .modal {
       position: fixed;
       top: 0; left: 0;
@@ -160,8 +126,6 @@
       border-radius: 60px;
       border: 1.5px solid #dcf0ce;
     }
-
-    /* feed area */
     .feed-container {
       padding: 1.8rem 2rem 2rem;
     }
@@ -171,7 +135,6 @@
       padding: 1.2rem;
       margin-bottom: 2rem;
       box-shadow: 0 5px 12px rgba(0,0,0,0.05);
-      transition: all 0.2s;
     }
     .profile-row {
       display: flex;
@@ -236,21 +199,15 @@
       border-radius: 40px;
       transition: all 0.1s ease;
     }
-    .like-btn.liked {
-      color: #e63946;
-    }
-    .like-btn:active {
-      transform: scale(0.92);
-    }
+    .like-btn.liked { color: #e63946; }
+    .like-btn:active { transform: scale(0.92); }
     .delete-btn {
       background: none;
       border: none;
       cursor: pointer;
       color: #9cafa2;
     }
-    .delete-btn:hover {
-      color: #e05858;
-    }
+    .delete-btn:hover { color: #e05858; }
     .empty-feed {
       text-align: center;
       padding: 2rem;
@@ -282,6 +239,12 @@
       70% { opacity: 1; }
       100% { opacity: 0; visibility: hidden; }
     }
+    .error-msg {
+      color: #d9534f;
+      font-size: 0.8rem;
+      margin-top: 5px;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -294,35 +257,35 @@
     <div id="authSection"></div>
   </div>
   <div id="mainContent" class="feed-container"></div>
-  <footer>🔐 posts only visible in your household • syncs across tabs • use same code to share</footer>
+  <footer>🔐 Posts visible only in your household • Syncs across tabs • Share your house code with friends</footer>
 </div>
 
 <script>
-  // ---------- STORAGE KEYS (per household) ----------
+  // ---------- STORAGE KEYS ----------
   const USERS_KEY = "mintnet_users";
-  const HOUSEHOLDS_KEY = "mintnet_households";   // { houseCode: { name, posts, likes } }
+  const HOUSEHOLDS_KEY = "mintnet_households";
   const SESSION_KEY = "mintnet_session";
 
   // Global state
-  let currentUser = null;            // { id, username, displayName, pfp, houseCode }
-  let users = [];                    // array of user objects
-  let households = {};               // houseCode -> { name, posts: [], likes: {} }
+  let currentUser = null;
+  let users = [];
+  let households = {};
 
-  // helper: save all users & households
+  // Helper: save all data
   function persistAll() {
     localStorage.setItem(USERS_KEY, JSON.stringify(users));
     localStorage.setItem(HOUSEHOLDS_KEY, JSON.stringify(households));
   }
 
-  // load initial data + seed demo
+  // Load initial data with demo household
   function loadData() {
     const storedUsers = localStorage.getItem(USERS_KEY);
     if (storedUsers) {
       users = JSON.parse(storedUsers);
     } else {
-      // demo users with default household "mintvilla"
-      const demoHouse = "MINT2024";
-      households[demoHouse] = {
+      // Create demo household
+      const demoHouseCode = "MINT2024";
+      households[demoHouseCode] = {
         name: "Mint Villa",
         posts: [
           { id: "p1", userId: "u_demo1", content: "Welcome to MintNet! Create or join a household with a code. 🌿", timestamp: Date.now() - 3600000 },
@@ -331,8 +294,8 @@
         likes: { p1: ["u_demo2"], p2: ["u_demo1"] }
       };
       users = [
-        { id: "u_demo1", username: "minty", displayName: "MintyFresh", password: "123", pfp: "https://ui-avatars.com/api/?background=b5e48c&color=1f3b2c&name=Minty", houseCode: demoHouse },
-        { id: "u_demo2", username: "leaf", displayName: "LeafLover", password: "123", pfp: "https://ui-avatars.com/api/?background=c2e0a0&color=2c5a3b&name=Leaf", houseCode: demoHouse }
+        { id: "u_demo1", username: "minty", displayName: "MintyFresh", password: "123", pfp: "https://ui-avatars.com/api/?background=b5e48c&color=1f3b2c&name=Minty", houseCode: demoHouseCode },
+        { id: "u_demo2", username: "leaf", displayName: "LeafLover", password: "123", pfp: "https://ui-avatars.com/api/?background=c2e0a0&color=2c5a3b&name=Leaf", houseCode: demoHouseCode }
       ];
       persistAll();
     }
@@ -341,35 +304,57 @@
     if (storedHouseholds) {
       households = JSON.parse(storedHouseholds);
     } else {
-      // ensure households object from users
-      if (Object.keys(households).length === 0) {
-        for (let user of users) {
-          if (user.houseCode && !households[user.houseCode]) {
-            households[user.houseCode] = { name: `House ${user.houseCode.slice(0,6)}`, posts: [], likes: {} };
-          }
+      // Ensure households exist for all users
+      for (let user of users) {
+        if (user.houseCode && !households[user.houseCode]) {
+          households[user.houseCode] = { name: `House ${user.houseCode.slice(0,4)}`, posts: [], likes: {} };
         }
-        persistAll();
       }
+      persistAll();
     }
   }
 
-  // generate random house code (6 alphanum uppercase)
+  // Generate a random 6-character house code
   function generateHouseCode() {
-    return Math.random().toString(36).substring(2, 8).toUpperCase();
+    let code;
+    do {
+      code = Math.random().toString(36).substring(2, 8).toUpperCase();
+    } while (households[code]); // ensure unique
+    return code;
   }
 
-  // signup with new household or join existing
-  function signup(username, displayName, password, houseCode, createNewHouse = false) {
+  // Signup: either create new household or join existing
+  function signup(username, displayName, password, existingHouseCode = null) {
     username = username.trim();
-    if (users.find(u => u.username === username)) return { ok: false, msg: "Username taken" };
-    if (password.length < 3) return { ok: false, msg: "Password min 3 chars" };
-    let targetHouse = houseCode?.toUpperCase();
-    if (createNewHouse) {
-      targetHouse = generateHouseCode();
-      households[targetHouse] = { name: `${displayName || username}'s home`, posts: [], likes: {} };
-    } else {
-      if (!targetHouse || !households[targetHouse]) return { ok: false, msg: "Invalid house code" };
+    if (users.find(u => u.username === username)) {
+      return { ok: false, msg: "Username already taken." };
     }
+    if (password.length < 3) {
+      return { ok: false, msg: "Password must be at least 3 characters." };
+    }
+
+    let houseCode;
+    let isNewHouse = false;
+
+    if (existingHouseCode && existingHouseCode.trim() !== "") {
+      // Try to join existing household
+      const code = existingHouseCode.trim().toUpperCase();
+      if (!households[code]) {
+        return { ok: false, msg: `House code "${code}" does not exist. Leave empty to create a new one.` };
+      }
+      houseCode = code;
+    } else {
+      // Create new household
+      houseCode = generateHouseCode();
+      households[houseCode] = {
+        name: `${displayName || username}'s home`,
+        posts: [],
+        likes: {}
+      };
+      isNewHouse = true;
+      persistAll();
+    }
+
     const newId = "u_" + Date.now() + "_" + Math.random().toString(36);
     const defaultPfp = `https://ui-avatars.com/api/?background=b5e48c&color=1f3b2c&name=${encodeURIComponent(displayName || username)}`;
     const newUser = {
@@ -378,21 +363,21 @@
       displayName: displayName || username,
       password,
       pfp: defaultPfp,
-      houseCode: targetHouse
+      houseCode: houseCode
     };
     users.push(newUser);
     persistAll();
-    return { ok: true, user: newUser };
+    return { ok: true, user: newUser, isNewHouse, houseCode };
   }
 
-  // login
+  // Login
   function login(username, password) {
     const user = users.find(u => u.username === username && u.password === password);
-    if (!user) return { ok: false, msg: "Invalid credentials" };
+    if (!user) return { ok: false, msg: "Invalid username or password." };
     return { ok: true, user };
   }
 
-  // save session
+  // Session management
   function saveSession(user) {
     if (user) localStorage.setItem(SESSION_KEY, JSON.stringify({ id: user.id, username: user.username }));
     else localStorage.removeItem(SESSION_KEY);
@@ -407,34 +392,27 @@
     } catch(e) { return null; }
   }
 
-  // ---------- Household data helpers ----------
+  // Household helpers
   function getCurrentHousehold() {
     if (!currentUser) return null;
     return households[currentUser.houseCode];
   }
 
-  function getHouseholdPosts() {
-    const house = getCurrentHousehold();
-    if (!house) return [];
-    return house.posts || [];
-  }
-
-  function saveHouseholdPosts(posts, likesObj) {
+  function saveHousehold(posts, likesObj) {
     if (!currentUser) return;
     households[currentUser.houseCode].posts = posts;
     households[currentUser.houseCode].likes = likesObj;
     persistAll();
-    // trigger cross-tab sync (storage event will re-render)
+    // Trigger cross-tab sync
     localStorage.setItem("mintnet_sync_" + Date.now(), "sync");
   }
 
-  // add a new post
+  // Create a post
   function createPost(content) {
-    if (!currentUser) { alert("Login first"); return false; }
-    if (!content.trim()) { alert("Write something"); return false; }
-    // basic spam/image filter
+    if (!currentUser) { alert("Please log in."); return false; }
+    if (!content.trim()) { alert("Write something first."); return false; }
     if (/(\.jpg|\.png|\.gif|imgur|data:image)/i.test(content)) {
-      alert("Image links not allowed to keep feed clean");
+      alert("Image links are not allowed to keep the feed clean.");
       return false;
     }
     const house = getCurrentHousehold();
@@ -447,13 +425,14 @@
     const updatedPosts = [newPost, ...(house.posts || [])];
     const updatedLikes = { ...(house.likes || {}) };
     updatedLikes[newPost.id] = [];
-    saveHouseholdPosts(updatedPosts, updatedLikes);
+    saveHousehold(updatedPosts, updatedLikes);
     showToast("🌿 Post minted!");
     return true;
   }
 
+  // Toggle like
   function toggleLike(postId) {
-    if (!currentUser) { alert("Login to like"); return; }
+    if (!currentUser) { alert("Log in to like"); return; }
     const house = getCurrentHousehold();
     const likesObj = { ...(house.likes || {}) };
     if (!likesObj[postId]) likesObj[postId] = [];
@@ -465,21 +444,26 @@
       likesObj[postId].splice(idx, 1);
       showToast("💔 Unliked");
     }
-    saveHouseholdPosts(house.posts, likesObj);
+    saveHousehold(house.posts, likesObj);
   }
 
+  // Delete post (only owner)
   function deletePost(postId) {
     const house = getCurrentHousehold();
     const post = house.posts.find(p => p.id === postId);
     if (!post) return;
-    if (post.userId !== currentUser.id) { alert("You can only delete your own posts"); return; }
+    if (post.userId !== currentUser.id) {
+      alert("You can only delete your own posts.");
+      return;
+    }
     const newPosts = house.posts.filter(p => p.id !== postId);
     const newLikes = { ...house.likes };
     delete newLikes[postId];
-    saveHouseholdPosts(newPosts, newLikes);
-    showToast("🗑️ Post removed");
+    saveHousehold(newPosts, newLikes);
+    showToast("🗑️ Post removed.");
   }
 
+  // Update profile picture
   function updateProfilePicture(dataUrl) {
     if (!currentUser) return;
     currentUser.pfp = dataUrl;
@@ -491,40 +475,51 @@
     showToast("Profile picture updated!");
   }
 
-  function leaveHousehold(newHouseCode) {
+  // Join a different household (change existing user's house)
+  function joinHousehold(newHouseCode) {
     if (!currentUser) return false;
-    if (!households[newHouseCode]) return false;
-    currentUser.houseCode = newHouseCode;
+    const code = newHouseCode.trim().toUpperCase();
+    if (!households[code]) {
+      showToast(`❌ House code "${code}" does not exist.`);
+      return false;
+    }
+    if (currentUser.houseCode === code) {
+      showToast("You're already in this household.");
+      return false;
+    }
+    currentUser.houseCode = code;
     const idx = users.findIndex(u => u.id === currentUser.id);
-    if (idx !== -1) users[idx].houseCode = newHouseCode;
+    if (idx !== -1) users[idx].houseCode = code;
     persistAll();
     saveSession(currentUser);
     renderUI();
-    showToast(`Now in household: ${newHouseCode}`);
+    showToast(`✨ Now in household: ${code}`);
     return true;
   }
 
-  // show toast animation
-  function showToast(msg) {
-    let toast = document.createElement("div");
-    toast.className = "toast";
-    toast.innerHTML = `<i class="fas fa-mint"></i> ${msg}`;
-    document.body.appendChild(toast);
-    setTimeout(() => toast.remove(), 3000);
-  }
-
-  // logout
+  // Logout
   function logout() {
     currentUser = null;
     saveSession(null);
     renderUI();
   }
 
-  // ---------- RENDER ENGINE with animations ----------
+  // Toast message
+  function showToast(msg) {
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.innerHTML = `<i class="fas fa-mint"></i> ${msg}`;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+  }
+
+  // ---------- RENDER UI ----------
   function renderUI() {
     const authSection = document.getElementById("authSection");
     const mainContent = document.getElementById("mainContent");
+
     if (!currentUser) {
+      // Logged out view
       authSection.innerHTML = `
         <div class="auth-buttons">
           <button class="btn-outline-light" id="showLoginBtn"><i class="fas fa-sign-in-alt"></i> Log in</button>
@@ -543,13 +538,14 @@
       document.getElementById("showSignupBtn")?.addEventListener("click", () => showAuthModal("signup"));
       document.getElementById("promptLoginBtn")?.addEventListener("click", () => showAuthModal("login"));
     } else {
+      // Logged in view
       const house = getCurrentHousehold();
-      const houseName = house ? (house.name || currentUser.houseCode) : currentUser.houseCode;
+      const houseName = house ? house.name : currentUser.houseCode;
       authSection.innerHTML = `
         <div class="user-info">
           <img src="${currentUser.pfp}" class="user-pfp-small" id="headerPfp" alt="pfp">
-          <span style="color:white;">${currentUser.displayName}</span>
-          <div class="household-badge"><i class="fas fa-home"></i> ${houseName}</div>
+          <span style="color:white;">${escapeHtml(currentUser.displayName)}</span>
+          <div class="household-badge"><i class="fas fa-home"></i> ${escapeHtml(houseName)}</div>
           <button class="btn-outline-light" id="logoutBtn" style="border-color:#e2c28b;"><i class="fas fa-sign-out-alt"></i></button>
         </div>
       `;
@@ -565,7 +561,7 @@
     const house = getCurrentHousehold();
     const postsList = house ? (house.posts || []) : [];
     const sortedPosts = [...postsList].sort((a,b) => b.timestamp - a.timestamp);
-    const likeObj = house ? (house.likes || {}) : {};
+    const likesObj = house ? (house.likes || {}) : {};
     const houseCode = currentUser.houseCode;
     const houseName = house?.name || houseCode;
 
@@ -573,10 +569,10 @@
       <div class="post-creator">
         <div class="profile-row">
           <img src="${currentUser.pfp}" style="width:48px;height:48px;border-radius:50%;">
-          <textarea id="newPostText" class="post-input" rows="2" placeholder="What's minty, ${currentUser.displayName}? (household: ${houseName})"></textarea>
+          <textarea id="newPostText" class="post-input" rows="2" placeholder="What's minty, ${escapeHtml(currentUser.displayName)}? (household: ${escapeHtml(houseName)})"></textarea>
         </div>
         <div style="display:flex; justify-content:space-between; margin-top:12px;">
-          <div><i class="fas fa-lock"></i> private to house code: <strong>${houseCode}</strong></div>
+          <div><i class="fas fa-lock"></i> House code: <strong>${houseCode}</strong> <button id="copyCodeBtn" class="btn-secondary" style="padding:2px 10px; margin-left:8px;">📋 Copy</button></div>
           <button class="btn-primary" id="submitPostBtn"><i class="fas fa-feather-alt"></i> Mint post</button>
         </div>
       </div>
@@ -587,7 +583,7 @@
           <button id="updatePfpBtn" class="btn-secondary">Upload picture</button>
           <button id="joinHouseBtn" class="btn-secondary"><i class="fas fa-door-open"></i> Join another household</button>
         </div>
-        <small>House code: ${houseCode} — share this code with friends to let them join your household.</small>
+        <small>Share your house code <strong>${houseCode}</strong> with friends so they can join this household.</small>
       </div>
       <div class="feed-stats" style="display:flex; justify-content:space-between; margin:1rem 0;">
         <span><i class="fas fa-leaf"></i> ${sortedPosts.length} posts</span>
@@ -597,17 +593,23 @@
     `;
     mainContent.innerHTML = feedHtml;
 
+    // Post button
     document.getElementById("submitPostBtn")?.addEventListener("click", () => {
       const ta = document.getElementById("newPostText");
       if (ta) createPost(ta.value);
     });
-    // profile editor toggler
+    // Copy code button
+    document.getElementById("copyCodeBtn")?.addEventListener("click", () => {
+      navigator.clipboard.writeText(houseCode);
+      showToast("House code copied to clipboard!");
+    });
+    // Profile editor toggle
     const panel = document.getElementById("profileEditorPanel");
     const headerPfp = document.querySelector(".user-pfp-small");
     if (headerPfp) headerPfp.addEventListener("click", () => {
       panel.style.display = panel.style.display === "none" ? "block" : "none";
     });
-    // pfp upload
+    // Upload picture
     const pfpInput = document.getElementById("pfpUpload");
     document.getElementById("updatePfpBtn")?.addEventListener("click", () => {
       const file = pfpInput.files[0];
@@ -615,17 +617,15 @@
         const reader = new FileReader();
         reader.onload = (e) => updateProfilePicture(e.target.result);
         reader.readAsDataURL(file);
-      } else alert("Select an image");
+      } else alert("Select an image file.");
     });
-    // join another household
+    // Join another household
     document.getElementById("joinHouseBtn")?.addEventListener("click", () => {
       const code = prompt("Enter existing household code to join:");
-      if (code && households[code.toUpperCase()]) {
-        leaveHousehold(code.toUpperCase());
-      } else if (code) alert("Invalid house code");
+      if (code) joinHousehold(code);
     });
 
-    // render posts
+    // Render posts
     const container = document.getElementById("postsList");
     if (sortedPosts.length === 0) {
       container.innerHTML = `<div class="empty-feed">🌱 No posts in this household. Be the first to mint!</div>`;
@@ -634,8 +634,8 @@
       for (let post of sortedPosts) {
         const author = users.find(u => u.id === post.userId);
         if (!author) continue;
-        const isLiked = likeObj[post.id]?.includes(currentUser.id) || false;
-        const likeCount = likeObj[post.id]?.length || 0;
+        const isLiked = likesObj[post.id]?.includes(currentUser.id) || false;
+        const likeCount = likesObj[post.id]?.length || 0;
         const isOwn = currentUser.id === post.userId;
         const timeStr = new Date(post.timestamp).toLocaleString(undefined, { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
         html += `
@@ -656,7 +656,7 @@
         `;
       }
       container.innerHTML = html;
-      // attach event listeners
+      // Attach like/delete events
       document.querySelectorAll(".like-btn").forEach(btn => {
         btn.addEventListener("click", (e) => {
           const pid = btn.dataset.like;
@@ -677,7 +677,7 @@
     if (panel) panel.style.display = panel.style.display === "none" ? "block" : "none";
   }
 
-  // ----- Auth modals with household code support -----
+  // Auth Modal (Login/Signup)
   function showAuthModal(type) {
     const modalDiv = document.createElement("div");
     modalDiv.className = "modal";
@@ -685,14 +685,15 @@
     modalDiv.innerHTML = `
       <div class="modal-card">
         <span class="close-modal" style="float:right; cursor:pointer;">&times;</span>
-        <h3>${isLogin ? "Log in to MintNet" : "Create / Join household"}</h3>
-        ${!isLogin ? `<p style="font-size:0.85rem;">🔑 Have a house code? Enter it below. Leave blank to create new household.</p>` : ''}
-        <input type="text" id="authUsername" placeholder="Username">
+        <h3>${isLogin ? "Log in to MintNet" : "Create or Join a Household"}</h3>
+        ${!isLogin ? `<p style="font-size:0.85rem;">🔑 Enter an existing house code to join, or leave blank to create a new household.</p>` : ''}
+        <input type="text" id="authUsername" placeholder="Username" autocomplete="off">
         ${!isLogin ? '<input type="text" id="signupDisplay" placeholder="Display name (optional)">' : ''}
         <input type="password" id="authPassword" placeholder="Password">
         ${!isLogin ? '<input type="text" id="houseCodeInput" placeholder="House code (optional)">' : ''}
         <button class="btn-primary" id="submitAuthBtn">${isLogin ? "Log in" : "Sign up / Join"}</button>
-        <p style="margin-top:12px;"><a href="#" id="switchAuthModal">${isLogin ? "Create account instead" : "Log in instead"}</a></p>
+        <p style="margin-top:12px; text-align:center;"><a href="#" id="switchAuthModal">${isLogin ? "Create new account" : "Log in instead"}</a></p>
+        <div id="authErrorMsg" class="error-msg"></div>
       </div>
     `;
     document.body.appendChild(modalDiv);
@@ -704,6 +705,7 @@
       close();
       showAuthModal(isLogin ? "signup" : "login");
     });
+    const errorDiv = modalDiv.querySelector("#authErrorMsg");
     const submitBtn = modalDiv.querySelector("#submitAuthBtn");
     submitBtn.addEventListener("click", () => {
       const username = modalDiv.querySelector("#authUsername").value.trim();
@@ -715,29 +717,27 @@
           saveSession(currentUser);
           close();
           renderUI();
-          showToast(`Welcome ${currentUser.displayName}!`);
-        } else alert(res.msg);
+          showToast(`Welcome back, ${currentUser.displayName}!`);
+        } else {
+          errorDiv.innerText = res.msg;
+        }
       } else {
         const display = modalDiv.querySelector("#signupDisplay")?.value.trim() || username;
-        const houseCodeInput = modalDiv.querySelector("#houseCodeInput")?.value.trim().toUpperCase() || "";
-        let createNew = false;
-        let targetCode = houseCodeInput;
-        if (!targetCode) {
-          createNew = true;
-        } else {
-          if (!households[targetCode]) {
-            alert("House code doesn't exist. Leave empty to create a new one.");
-            return;
-          }
-        }
-        const res = signup(username, display, password, targetCode, createNew);
+        const houseCode = modalDiv.querySelector("#houseCodeInput")?.value.trim() || "";
+        const res = signup(username, display, password, houseCode);
         if (res.ok) {
           currentUser = res.user;
           saveSession(currentUser);
           close();
           renderUI();
-          showToast(`Household ${createNew ? 'created' : 'joined'}! Welcome ${currentUser.displayName}`);
-        } else alert(res.msg);
+          if (res.isNewHouse) {
+            showToast(`🏠 New household created! Your code: ${res.houseCode}. Share it with friends.`);
+          } else {
+            showToast(`🎉 Joined household ${res.houseCode}!`);
+          }
+        } else {
+          errorDiv.innerText = res.msg;
+        }
       }
     });
     modalDiv.querySelectorAll("input").forEach(inp => inp.addEventListener("keypress", (e) => e.key === "Enter" && submitBtn.click()));
@@ -748,21 +748,19 @@
     return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
   }
 
-  // cross-tab sync (localStorage event)
+  // Cross-tab sync
   window.addEventListener("storage", (e) => {
-    if (e.key === USERS_KEY || e.key === HOUSEHOLDS_KEY || e.key.startsWith("mintnet_sync")) {
-      loadData();   // reload data
+    if (e.key === USERS_KEY || e.key === HOUSEHOLDS_KEY || e.key?.startsWith("mintnet_sync")) {
+      loadData();
       if (currentUser) {
-        const refreshedUser = users.find(u => u.id === currentUser.id);
-        if (refreshedUser) currentUser = refreshedUser;
-        renderUI();
-      } else {
-        renderUI();
+        const refreshed = users.find(u => u.id === currentUser.id);
+        if (refreshed) currentUser = refreshed;
       }
+      renderUI();
     }
   });
 
-  // bootstrap
+  // Initialize
   function init() {
     loadData();
     const sessionUser = restoreSession();
